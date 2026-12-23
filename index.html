@@ -312,6 +312,7 @@ input[type=range]{width:100%;accent-color:var(--blue);height:26px}
   color:#fff;padding:calc(env(safe-area-inset-top) + 34px) 22px calc(env(safe-area-inset-bottom) + 22px);justify-content:space-between}
 .intro-top{text-align:center}
 .intro-logo{width:104px;height:104px;border-radius:26px;margin:0 auto 16px;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.intro-logo svg{width:104px;height:104px;display:block}
 .intro-top h1{margin:0;font-size:30px;letter-spacing:-.5px}
 .intro-top p{margin:6px 0 0;font-size:13.5px;color:rgba(255,255,255,.72)}
 .intro-list{display:flex;flex-direction:column;gap:10px;margin:26px 0}
@@ -823,7 +824,7 @@ window.API = (function(){
   });
   window.__sb = sb;
 
-  const PLACEHOLDER = "assets/avatar.svg";
+  const PLACEHOLDER = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%230f2233'/%3E%3Ccircle cx='50' cy='37' r='15' fill='%23c79a3b' opacity='.9'/%3E%3Cpath d='M20 90c3-16 14-25 30-25s27 9 30 25z' fill='%23c79a3b' opacity='.9'/%3E%3C/svg%3E";
 
   function photoURL(p){
     if(!p) return PLACEHOLDER;
@@ -1405,7 +1406,7 @@ window.SCREENS = window.SCREENS || {};
   /* ---------- شاشة البداية (أول مرة) ---------- */
   S2.intro = () => `<div class="screen intro">
       <div class="intro-top">
-        <img class="intro-logo" src="assets/icon-512.png" alt="">
+        <div class="intro-logo" aria-hidden="true"><svg viewBox="0 0 104 104" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="ngold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EBD08A"/><stop offset="1" stop-color="#B8862F"/></linearGradient></defs><rect x="1.5" y="1.5" width="101" height="101" rx="25" fill="#12212f" stroke="url(#ngold)" stroke-width="2.5"/><circle cx="52" cy="45" r="16" fill="none" stroke="url(#ngold)" stroke-width="3"/><circle cx="52" cy="60" r="16" fill="none" stroke="url(#ngold)" stroke-width="3" opacity="0.5"/></svg></div>
         <h1>نصيب</h1>
         <p>زواج بنيّة صادقة، بخصوصية كاملة</p>
       </div>
@@ -1998,7 +1999,7 @@ window.SCREENS = window.SCREENS || {};
     me: null, people: [], likes: { received: [], sent: [] }, chats: []
   };
   const S = window.S = {};
-  const PLACEHOLDER = { id:"?", name:"مستخدم", age:0, gender:"f", city:"", photo:"assets/avatar.svg", covers:[],
+  const PLACEHOLDER = { id:"?", name:"مستخدم", age:0, gender:"f", city:"", photo:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%230f2233'/%3E%3Ccircle cx='50' cy='37' r='15' fill='%23c79a3b' opacity='.9'/%3E%3Cpath d='M20 90c3-16 14-25 30-25s27 9 30 25z' fill='%23c79a3b' opacity='.9'/%3E%3C/svg%3E", covers:[],
                         job:"", edu:"", marital:"", mahr:"مش محدد", smoking:"", prayer:"", height:0, weight:0,
                         nationality:"", kids:"", relocate:"", verified:false, online:false, bio:"", lastActive:"" };
   window.P = id => D.people.find(p=>p.id===id) || (D.me && D.me.id===id ? D.me : Object.assign({}, PLACEHOLDER, {id}));
@@ -2862,21 +2863,7 @@ window.SCREENS = window.SCREENS || {};
   }
   boot();
 
-  if("serviceWorker" in navigator){
-    navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(reg => {
-      try{ reg.update(); }catch(_){}
-    }).catch(()=>{});
-    let swReloaded = false;
-    navigator.serviceWorker.addEventListener("controllerchange", () => {
-      if(swReloaded) return;
-      swReloaded = true;
-      try{
-        if(sessionStorage.getItem("naseeb.swreload")==="1") return;
-        sessionStorage.setItem("naseeb.swreload","1");
-      }catch(_){}
-      location.reload();
-    });
-  }
+  /* service worker disabled: sw.js is not deployed (404) */
 })();
 
 </script>
