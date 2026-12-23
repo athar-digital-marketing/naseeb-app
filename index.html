@@ -715,6 +715,19 @@ body{background:var(--bg)}
 .data-tile .v{display:block;overflow-wrap:anywhere}
 .data-tile.span2{grid-column:1 / -1}
 
+/* بديل الصورة لما الملف مش حاطط صورة */
+.pcard .ph-empty{position:absolute;inset:0}
+.ph-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  background:radial-gradient(circle at 50% 32%,#1D3A63 0%,#122441 45%,#0A1526 100%)}
+.ph-empty::before{content:"";position:absolute;inset:10px;border-radius:20px;border:1px solid rgba(227,200,126,.18);pointer-events:none}
+.ph-empty .ph-ring{width:132px;height:132px;border-radius:50%;display:grid;place-items:center;
+  background:linear-gradient(160deg,#F3DA9B,#C79A3B);color:#0E1B33;font-size:56px;font-weight:800;
+  box-shadow:0 14px 34px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.5)}
+.ph-empty .ph-hint{color:rgba(227,200,126,.75);font-size:12.5px;font-weight:600;letter-spacing:.2px}
+.av.ph-empty .ph-ring{width:100%;height:100%;font-size:18px;box-shadow:none}
+.av.ph-empty .ph-hint{display:none}
+.av.ph-empty{border-radius:14px;position:relative;inset:auto}
+
 </style>
 </head>
 <body>
@@ -853,7 +866,6 @@ window.API = (function(){
       subscribed: false,
       online: false,
       bio: r.bio || "",
-      lastActive: "نشط النهاردة",
       email: r.email || "",
       demo: !!r.demo
     };
@@ -1178,20 +1190,25 @@ window.SCREENS = window.SCREENS || {};
     const left = S.remaining().length;
     return `<header class="topbar center">
       <div class="brand">التطابق الذكي</div>
-      <div class="sub"><span class="dot"></span><span>${left?`${ar(left)} تطابقات جديدة النهاردة`:"مفيش تطابقات جديدة"}</span></div>
+      <div class="sub"><span class="dot"></span><span>${left?`${ar(left)} ملف متاح`:"مفيش ملفات متاحة"}</span></div>
       ${(S.guest || !S.loggedIn)?`<button class="btn sm guest-cta" data-go="#/signup">إنشاء حساب</button>`:""}
     </header>`;
   };
 
+  const initialOf = p => esc(((p && p.name) || "؟").trim().charAt(0) || "؟");
+  const photoEl = (p, cls) => (p && p.photo && !/avatar\.svg$/.test(p.photo) && !/^\.?\/?assets\/avatar/.test(p.photo))
+    ? `<img class="${cls}" src="${p.photo}" alt="">`
+    : `<div class="${cls} ph-empty"><div class="ph-ring"><span>${initialOf(p)}</span></div><b class="ph-hint">لسه مضافش صورة</b></div>`;
+
   const cardHTML = (p, j, top) => `
     <article class="pcard ${top?"top":""}" data-pid="${p.id}" style="z-index:${20-j};transform:translateX(${j===0?0:(j%2?18:-18)}px) translateY(${j*6}px) scale(${1-j*.035})">
-      <img class="ph" src="${p.photo}" alt="">
+      ${photoEl(p, "ph")}
       <div class="scrim"></div>
       <div class="toprow">
         <button class="roundbtn" data-act="chat" aria-label="محادثة">${I.chat}</button>
       </div>
       <div class="info">
-        <span class="online"><i class="dot"></i>${p.online?"متصل الآن":"نشط النهاردة"}</span>
+        
         <div class="nm">${esc(p.name)}، <span class="age num">${ar(p.age)}</span></div>
         <div class="loc">${I.pin}<span>${esc(p.country||"مصر")}، ${esc(p.city)}</span></div>
         <div class="chips">
@@ -1316,7 +1333,7 @@ window.SCREENS = window.SCREENS || {};
   S2.results = () => {
     const list = S.filtered();
     const rowCard = p => `<div class="prow" data-go="#/profile/${p.id}">
-        <img class="av" src="${p.photo}" alt="">
+        ${photoEl(p, "av")}
         <div class="grow">
           <div class="pr-n">${esc(p.name)} <span class="num">${ar(p.age)}</span> </div>
           <div class="pr-l">${I.pin}<span>${esc(p.country||"مصر")}، ${esc(p.city)}</span></div>
@@ -1355,7 +1372,7 @@ window.SCREENS = window.SCREENS || {};
           <button class="${tab==="sent"?"on":""}" data-lt="sent">أعجبت بهم</button>
         </div>
         ${ids.length ? `<div class="wrap">${ids.map(id=>{const p=P(id);return `<div class="prow" data-go="#/profile/${p.id}">
-            <img class="av" src="${p.photo}" alt="">
+            ${photoEl(p, "av")}
             <div class="grow">
               <div class="pr-n">${esc(p.name)} <span class="num">${ar(p.age)}</span></div>
               <div class="pr-l">${I.pin}<span>${esc(p.country||"مصر")}، ${esc(p.city)}</span></div>
@@ -1412,7 +1429,7 @@ window.SCREENS = window.SCREENS || {};
       return `<button class="res-row" data-go="#/chat/${c.id}">
         <span class="res-main">
           <span class="res-name">${esc(p.name)}، <span class="num">${ar(p.age)}</span></span>
-          <span class="res-online"><i></i>${p.online?"متصل الآن":"نشط النهاردة"}</span>
+          
           <span class="res-city">${esc(last?last.t:"ابدأ الكلام")}</span>
         </span>
         <span class="res-av"><img src="${p.photo}" alt=""><i class="dot"></i></span>
@@ -1485,7 +1502,7 @@ window.SCREENS = window.SCREENS || {};
         <button class="cover-back" data-go="${own?"#/me":"#/home"}" aria-label="رجوع">${I.back}</button>
         ${own?"":`<button class="cover-more" data-act="sheetMenu" data-id="${p.id}" aria-label="خيارات">${I.more||I.gear}</button>`}
         <div class="cover-info">
-          <span class="online dark"><i class="dot"></i>${p.online?"متصل الآن":"نشط النهاردة"}</span>
+          
           <h1 class="cover-name">${esc(p.name)}، <span class="num">${ar(p.age)}</span></h1>
           <div class="cover-job">${esc(p.job)}</div>
           <div class="cover-loc">${I.pin}<span>${esc(p.country||"مصر")}، ${esc(p.city)}</span></div>
