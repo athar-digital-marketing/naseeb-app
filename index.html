@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E1B33">
+<title>نصيب — تعارف جدي بغرض الزواج</title>
+<style>
+:root{--navy:#0E1B33;--navy2:#152746;--gold:#C8A24A;--gold2:#E3C87E;--bg:#F5F6F8;--card:#fff;--line:#E4E7EC;--text:#15202B;--muted:#6B7686;--blue:#1D6FD6;--danger:#D64545}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Segoe UI","Tahoma",system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.7}
+.wrap{max-width:430px;margin:0 auto;min-height:100vh;background:var(--bg);display:flex;flex-direction:column}
+header.top{background:linear-gradient(160deg,var(--navy),var(--navy2));color:#fff;padding:18px 18px 22px;display:flex;align-items:center;gap:10px}
+header.top .logo{font-weight:800;font-size:20px;letter-spacing:.5px}
+header.top .logo span{color:var(--gold2)}
+header.top .spacer{flex:1}
+header.top button{background:transparent;border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:10px;padding:6px 12px;font-size:13px;font-family:inherit;cursor:pointer}
+main{flex:1;padding:16px 14px 28px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+h1{font-size:20px;margin:0 0 6px}
+h2{font-size:17px;margin:0 0 10px}
+p.sub{color:var(--muted);margin:0 0 16px;font-size:13.5px}
+label{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;font-family:inherit;font-size:15px;background:#fff;color:var(--text)}
+textarea{min-height:90px;resize:vertical}
+button.primary{width:100%;background:var(--navy);color:#fff;border:0;border-radius:12px;padding:13px;font-size:15px;font-family:inherit;font-weight:600;cursor:pointer;margin-top:16px}
+button.primary:disabled{opacity:.6}
+button.ghost{width:100%;background:transparent;color:var(--navy);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:14px;font-family:inherit;cursor:pointer;margin-top:10px}
+.tabs{display:flex;gap:8px;margin-bottom:8px}
+.tabs button{flex:1;padding:10px;border-radius:12px;border:1px solid var(--line);background:#fff;font-family:inherit;font-size:14px;cursor:pointer}
+.tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.err{color:var(--danger);font-size:13px;margin:10px 0 0;display:none}
+.err.show{display:block}
+.note{background:#FFF8E7;border:1px solid #F0DFAF;color:#6B5320;border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.8}
+.person{display:flex;gap:12px;align-items:center}
+.avatar{width:56px;height:56px;border-radius:16px;background:var(--navy);color:var(--gold2);display:grid;place-items:center;font-weight:700;font-size:20px;overflow:hidden;flex:0 0 auto}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.person .info{flex:1;min-width:0}
+.person .name{font-weight:700;font-size:15.5px}
+.person .meta{color:var(--muted);font-size:12.5px}
+.chip{display:inline-block;background:#F1F3F6;border-radius:999px;padding:2px 10px;font-size:12px;color:var(--muted);margin:2px 4px 2px 0}
+.empty{text-align:center;color:var(--muted);padding:36px 18px;font-size:14px;line-height:2}
+.bio{white-space:pre-wrap;font-size:14px;line-height:1.9}
+.row{display:flex;gap:10px}
+.row > *{flex:1}
+footer.foot{padding:10px 16px 22px;text-align:center;color:var(--muted);font-size:11.5px}
+.photo-pick{display:flex;align-items:center;gap:12px;margin-top:8px}
+.photo-pick .avatar{width:72px;height:72px;border-radius:20px}
+.photo-pick input{display:none}
+.photo-pick label.pick{background:#F1F3F6;border-radius:12px;padding:9px 14px;font-size:13.5px;color:var(--navy);cursor:pointer;margin:0}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo">نصيب<span>.</span></div>
+    <div class="spacer"></div>
+    <button id="logoutBtn" class="hidden">خروج</button>
+  </header>
+  <main id="app"></main>
+  <footer class="foot">نصيب — تعارف جدي بغرض الزواج</footer>
+</div>
+<script>
+/* ---------- اتصال Supabase (REST مباشر، من غير مكتبات) ---------- */
+const SB_URL = "https://lcryiekyakzropcbjcys.supabase.co";
+const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxjcnlpZWt5YWt6cm9wY2JqY3lzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2NjAxMjAsImV4cCI6MjExMzIzNjEyMH0.i-QaAElD1RcWu0ah1Mifdk-ymli0l6ZJ5fSOLkaRSCQ";
+const SEED = "11111111-";           /* ملفات العرض القديمة — مستثناة تمامًا من التطبيق الجديد */
+const SESSION_KEY = "naseeb.session";
+
+const $ = s => document.querySelector(s);
+const app = $("#app");
+const state = { user: null, profile: null, view: "list" };
+const view = () => document.getElementById("view") || app;
+
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const GOVS = ["القاهرة","الجيزة","الإسكندرية","الدقهلية","الشرقية","المنوفية","القليوبية","البحيرة","الغربية","بورسعيد","دمياط","الإسماعيلية","السويس","كفر الشيخ","الفيوم","بني سويف","المنيا","أسيوط","سوهاج","قنا","الأقصر","أسوان","البحر الأحمر","الوادي الجديد","مطروح","شمال سيناء","جنوب سيناء"];
+
+function session() {
+  try { return JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); } catch { return null; }
+}
+function saveSession(s) {
+  if (s) localStorage.setItem(SESSION_KEY, JSON.stringify(s));
+  else localStorage.removeItem(SESSION_KEY);
+}
+
+async function refreshSession() {
+  const s = session();
+  if (!s || !s.refresh_token) return null;
+  const res = await fetch(SB_URL + "/auth/v1/token?grant_type=refresh_token", {
+    method: "POST",
+    headers: { apikey: SB_KEY, "content-type": "application/json" },
+    body: JSON.stringify({ refresh_token: s.refresh_token })
+  });
+  if (!res.ok) { saveSession(null); return null; }
+  const data = await res.json();
+  saveSession(data);
+  return data;
+}
+
+async function sb(path, opts = {}, retry = true) {
+  const s = session();
+  const headers = {
+    apikey: SB_KEY,
+    authorization: "Bearer " + ((s && s.access_token) || SB_KEY),
+    ...(opts.body ? { "content-type": "application/json" } : {}),
+    ...(opts.headers || {})
+  };
+  const res = await fetch(SB_URL + path, { ...opts, headers });
+  if (res.status === 401 && retry && s && s.refresh_token) {
+    const fresh = await refreshSession();
+    if (fresh) return sb(path, opts, false);
+  }
+  const text = await res.text();
+  const data = text ? JSON.parse(text) : null;
+  if (!res.ok) {
+    const msg = (data && (data.message || data.error_description || data.msg || data.error)) || "حصلت مشكلة";
+    throw new Error(arabicError(msg));
+  }
+  return data;
+}
+
+function arabicError(msg) {
+  const m = String(msg).toLowerCase();
+  if (m.includes("already") && m.includes("regist")) return "الإيميل ده متسجل قبل كده — ادخل بيه";
+  if (m.includes("invalid") && m.includes("email")) return "الإيميل ده مش مقبول — جرّب إيميل تاني";
+  if (m.includes("invalid login") || m.includes("invalid credentials")) return "الإيميل أو الباسورد غلط";
+  if (m.includes("password") && (m.includes("least") || m.includes("weak") || m.includes("short"))) return "الباسورد ضعيف — ٦ حروف على الأقل";
+  if (m.includes("rate limit") || m.includes("too many")) return "محاولات كتير — استنى دقيقة وجرّب تاني";
+  return msg;
+}
+
+/* ---------- الحساب ---------- */
+async function signup(email, password) {
+  const res = await fetch(SB_URL + "/auth/v1/signup", {
+    method: "POST",
+    headers: { apikey: SB_KEY, "content-type": "application/json" },
+    body: JSON.stringify({ email, password })
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(arabicError(data.message || data.msg || data.error_description || "مش قادر أعمل الحساب"));
+  if (!data.access_token) throw new Error("الحساب اتعمل بس محتاج تأكيد — كلّم الدعم");
+  saveSession(data);
+  return data;
+}
+
+async function login(email, password) {
+  const res = await fetch(SB_URL + "/auth/v1/token?grant_type=password", {
+    method: "POST",
+    headers: { apikey: SB_KEY, "content-type": "application/json" },
+    body: JSON.stringify({ email, password })
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(arabicError(data.error_description || data.message || "الإيميل أو الباسورد غلط"));
+  saveSession(data);
+  return data;
+}
+
+async function logout() {
+  try { await fetch(SB_URL + "/auth/v1/logout", { method: "POST", headers: { apikey: SB_KEY, authorization: "Bearer " + session().access_token } }); } catch {}
+  saveSession(null);
+}
+
+async function loadMe() {
+  const s = session();
+  if (!s) return null;
+  const rows = await sb(`/rest/v1/profiles?select=*&id=eq.${s.user.id}`);
+  return { user: s.user, profile: rows && rows[0] ? rows[0] : null };
+}
+
+async function saveProfile(patch) {
+  const s = session();
+  await sb(`/rest/v1/profiles?id=eq.${s.user.id}`, {
+    method: "PATCH",
+    headers: { prefer: "return=minimal" },
+    body: JSON.stringify(patch)
+  });
+}
+
+/* ---------- الواجهة ---------- */
+function avatar(p, size) {
+  const st = size ? ` style="width:${size}px;height:${size}px"` : "";
+  if (p.photo) return `<div class="avatar"${st}><img src="${esc(p.photo)}" alt=""></div>`;
+  return `<div class="avatar"${st}>${esc((p.name || "؟").trim().charAt(0))}</div>`;
+}
+
+function renderAuth(mode = "signup") {
+  view().innerHTML = `
+    <div class="card">
+      <h1>${mode === "signup" ? "إنشاء حساب" : "تسجيل الدخول"}</h1>
+      <p class="sub">${mode === "signup" ? "بياناتك بتتحفظ في حسابك وبتظهر للناس اللي بتتصفح." : "ادخل بإيميلك والباسورد."}</p>
+      <div class="tabs">
+        <button data-mode="signup" class="${mode === "signup" ? "on" : ""}">حساب جديد</button>
+        <button data-mode="login" class="${mode === "login" ? "on" : ""}">عندي حساب</button>
+      </div>
+      <label>الإيميل</label><input id="fEmail" type="email" dir="ltr" placeholder="name@example.com">
+      <label>الباسورد</label><input id="fPass" type="password" dir="ltr" placeholder="٦ حروف على الأقل">
+      <p class="err" id="fErr"></p>
+      <button class="primary" id="fGo">${mode === "signup" ? "إنشاء الحساب" : "دخول"}</button>
+      <div class="note" style="margin-top:14px">إحنا مش بنتحقق من هوية الأعضاء: مفيش تأكيد موبايل ولا مطابقة ببطاقة. البيانات اللي بتشوفها مكتوبة بمعرفة صاحبها.</div>
+    </div>`;
+  view().querySelectorAll("[data-mode]").forEach(b => b.onclick = () => renderAuth(b.dataset.mode));
+  $("#fGo").onclick = async () => {
+    const err = $("#fErr"), btn = $("#fGo");
+    err.classList.remove("show"); btn.disabled = true;
+    try {
+      if (mode === "signup") await signup($("#fEmail").value.trim(), $("#fPass").value);
+      else await login($("#fEmail").value.trim(), $("#fPass").value);
+      state.view = "me";
+      await boot();
+    } catch (e) { err.textContent = e.message; err.classList.add("show"); }
+    finally { btn.disabled = false; }
+  };
+}
+
+async function renderList() {
+  view().innerHTML = `<div class="card"><h2>الملفات</h2><p class="sub">ملفات حقيقية من الناس اللي سجلت.</p><div id="listBody" class="empty">بجيب الملفات…</div></div>`;
+  try {
+    const rows = await sb(`/rest/v1/profiles?select=id,name,age,gender,city,marital,job,bio,photo&visible=eq.true&order=created_at.desc&limit=200`);
+    const mine = session().user.id;
+    const people = (rows || []).filter(p => p.id !== mine && !String(p.id).startsWith(SEED));
+    const body = $("#listBody");
+    if (!people.length) {
+      body.className = "empty";
+      body.innerHTML = "مفيش ملفات غير ملفك لحد دلوقتي.<br>أول ما حد يسجل، ملفه يظهر هنا على طول.";
+      return;
+    }
+    body.className = "";
+    body.innerHTML = people.map(p => `
+      <div class="card" style="padding:14px">
+        <div class="person">
+          ${avatar(p)}
+          <div class="info">
+            <div class="name">${esc(p.name || "بدون اسم")}${p.age ? "، " + p.age : ""}</div>
+            <div class="meta">${esc(p.city || "")}${p.marital ? " · " + esc(p.marital) : ""}</div>
+            ${p.job ? `<div class="meta">${esc(p.job)}</div>` : ""}
+          </div>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <button class="ghost" style="margin:0" data-open="${p.id}">عرض الملف</button>
+          <button class="primary" style="margin:0" data-like="${p.id}">إعجاب</button>
+        </div>
+      </div>`).join("");
+    body.querySelectorAll("[data-open]").forEach(b => b.onclick = () => renderPerson(b.dataset.open));
+    body.querySelectorAll("[data-like]").forEach(b => b.onclick = async () => {
+      b.disabled = true;
+      try {
+        await sb(`/rest/v1/likes`, {
+          method: "POST",
+          headers: { prefer: "resolution=ignore-duplicates" },
+          body: JSON.stringify({ from_user: mine, to_user: b.dataset.like, kind: "like" })
+        });
+        b.textContent = "تم الإعجاب ✓";
+      } catch (e) { b.textContent = e.message; }
+    });
+  } catch (e) {
+    $("#listBody").innerHTML = esc(e.message);
+  }
+}
+
+async function renderPerson(id) {
+  view().innerHTML = `<div class="card"><div class="empty">بجيب الملف…</div></div>`;
+  try {
+    const rows = await sb(`/rest/v1/profiles?select=*&id=eq.${id}`);
+    const p = rows && rows[0];
+    if (!p) throw new Error("الملف مش موجود");
+    app.innerHTML = `
+      <div class="card">
+        <div class="person">
+          ${avatar(p, 72)}
+          <div class="info">
+            <div class="name">${esc(p.name || "بدون اسم")}${p.age ? "، " + p.age : ""}</div>
+            <div class="meta">${esc(p.city || "")}</div>
+          </div>
+        </div>
+        <div style="margin-top:14px">
+          ${p.marital ? `<span class="chip">${esc(p.marital)}</span>` : ""}
+          ${p.job ? `<span class="chip">${esc(p.job)}</span>` : ""}
+          ${p.edu ? `<span class="chip">${esc(p.edu)}</span>` : ""}
+          ${p.gender ? `<span class="chip">${p.gender === "f" ? "ست" : "راجل"}</span>` : ""}
+        </div>
+        ${p.bio ? `<div class="bio" style="margin-top:12px">${esc(p.bio)}</div>` : `<p class="sub" style="margin-top:12px">مفيش نبذة مكتوبة.</p>`}
+        <button class="ghost" id="backBtn">رجوع للقائمة</button>
+      </div>`;
+    $("#backBtn").onclick = renderList;
+  } catch (e) {
+    app.innerHTML = `<div class="card"><div class="empty">${esc(e.message)}</div></div>`;
+  }
+}
+
+function renderMe() {
+  const p = state.profile || {};
+  view().innerHTML = `
+    <div class="card">
+      <h2>ملفي</h2>
+      <p class="sub">اللي بتكتبه هنا بيظهر للناس زي ما هو.</p>
+      <div class="photo-pick">
+        ${avatar({ name: p.name, photo: p.photo }, 72)}
+        <div>
+          <input type="file" id="photoIn" accept="image/*">
+          <label class="pick" for="photoIn">${p.photo ? "تغيير الصورة" : "إضافة صورة (اختياري)"}</label>
+        </div>
+      </div>
+      <label>الاسم</label><input id="pName" value="${esc(p.name || "")}">
+      <div class="row">
+        <div><label>السن</label><input id="pAge" type="number" min="18" max="80" value="${p.age || ""}"></div>
+        <div><label>أنا</label><select id="pGender"><option value="m"${p.gender === "m" ? " selected" : ""}>راجل</option><option value="f"${p.gender === "f" ? " selected" : ""}>ست</option></select></div>
+      </div>
+      <label>المحافظة</label><select id="pCity">${GOVS.map(g => `<option${p.city === g ? " selected" : ""}>${g}</option>`).join("")}</select>
+      <label>الحالة الاجتماعية</label><select id="pMarital">${["","أعزب","عزباء","مطلق","مطلقة","أرمل","أرملة"].map(v => `<option value="${v}"${p.marital === v ? " selected" : ""}>${v || "اختار"}</option>`).join("")}</select>
+      <label>الشغل / التعليم</label><input id="pJob" value="${esc(p.job || "")}" placeholder="مثال: صيدلي">
+      <label>نبذة</label><textarea id="pBio" placeholder="اكتب عن نفسك في سطرين">${esc(p.bio || "")}</textarea>
+      <p class="err" id="pErr"></p>
+      <button class="primary" id="pSave">حفظ</button>
+    </div>`;
+  $("#photoIn").onchange = async ev => {
+    const f = ev.target.files && ev.target.files[0];
+    if (!f) return;
+    const err = $("#pErr");
+    err.classList.remove("show");
+    try {
+      const blob = await compress(f);
+      const s = session();
+      const path = `${s.user.id}/${Date.now()}.jpg`;
+      const up = await fetch(`${SB_URL}/storage/v1/object/photos/${path}`, {
+        method: "POST",
+        headers: { apikey: SB_KEY, authorization: "Bearer " + s.access_token, "content-type": "image/jpeg", "x-upsert": "true" },
+        body: blob
+      });
+      if (!up.ok) {
+        const d = await up.json().catch(() => ({}));
+        throw new Error(d.message || "الصورة مطلعش");
+      }
+      const url = `${SB_URL}/storage/v1/object/public/photos/${path}`;
+      await saveProfile({ photo: url });
+      await boot(true);
+    } catch (e) { err.textContent = e.message; err.classList.add("show"); }
+  };
+  $("#pSave").onclick = async () => {
+    const err = $("#pErr"), btn = $("#pSave");
+    err.classList.remove("show"); btn.disabled = true;
+    try {
+      const name = $("#pName").value.trim();
+      const age = parseInt($("#pAge").value, 10);
+      if (!name) throw new Error("اكتب اسمك");
+      if (!age || age < 18) throw new Error("السن لازم ١٨ سنة على الأقل");
+      await saveProfile({
+        name, age, gender: $("#pGender").value, city: $("#pCity").value,
+        gov: $("#pCity").value, marital: $("#pMarital").value,
+        job: $("#pJob").value.trim(), bio: $("#pBio").value.trim(), visible: true
+      });
+      await boot(true);
+      const ok = document.createElement("p");
+      ok.className = "note"; ok.textContent = "تم الحفظ — ملفك محدّث وظاهر.";
+      view().querySelector(".card").appendChild(ok);
+    } catch (e) { err.textContent = e.message; err.classList.add("show"); }
+    finally { btn.disabled = false; }
+  };
+}
+
+function compress(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const max = 900;
+      let w = img.naturalWidth, h = img.naturalHeight;
+      const s = Math.min(1, max / Math.max(w, h));
+      w = Math.round(w * s); h = Math.round(h * s);
+      const c = document.createElement("canvas");
+      c.width = w; c.height = h;
+      c.getContext("2d").drawImage(img, 0, 0, w, h);
+      c.toBlob(b => { URL.revokeObjectURL(url); b ? resolve(b) : reject(new Error("مش قادر أقرا الصورة")); }, "image/jpeg", 0.8);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("مش قادر أقرا الصورة")); };
+    img.src = url;
+  });
+}
+
+async function boot(keepView) {
+  let me = null;
+  try { me = await loadMe(); } catch (e) { me = null; }
+  state.user = me ? me.user : null;
+  state.profile = me ? me.profile : null;
+  $("#logoutBtn").classList.toggle("hidden", !state.user);
+  if (!state.user) { renderAuth(); return; }
+  if (!keepView) state.view = state.view === "me" ? "me" : "list";
+  app.innerHTML = `<div class="tabs" style="margin:0 0 12px">
+      <button data-nav="list" class="${state.view === "list" ? "on" : ""}">الملفات</button>
+      <button data-nav="me" class="${state.view === "me" ? "on" : ""}">ملفي</button>
+    </div><div id="view"></div>`;
+  app.querySelectorAll("[data-nav]").forEach(b => b.onclick = () => { state.view = b.dataset.nav; boot(); });
+  if (state.view === "me") renderMe(); else renderList();
+}
+
+$("#logoutBtn").onclick = async () => { await logout(); state.user = null; renderAuth(); };
+boot();
+</script>
+</body>
+</html>
